@@ -1,0 +1,16 @@
+# Etapa de build
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY ["ServicioInscripciones/ServicioInscripciones.csproj", "ServicioInscripciones/"]
+RUN dotnet restore "ServicioInscripciones/ServicioInscripciones.csproj"
+COPY . .
+WORKDIR "/src/ServicioInscripciones"
+RUN dotnet build "ServicioInscripciones.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "ServicioInscripciones.csproj" -c Release -o /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "ServicioInscripciones.dll"]
